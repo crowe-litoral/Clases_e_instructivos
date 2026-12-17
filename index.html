@@ -67,24 +67,54 @@ button { background: none; border: 0; cursor: pointer; }
 .adentro .sep { border-top: 2px dashed var(--linea); padding-top: 16px; }
 
 /* ---------- Curso ---------- */
-.app { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--fondo); }
-.barra { flex: none; height: 64px; background: var(--tinta); color: #fff; display: flex; align-items: center; gap: 14px; padding: 0 14px 0 20px; position: relative; z-index: 2; }
-.marca { font-weight: 800; white-space: nowrap; font-size: 16px; display: flex; align-items: baseline; gap: 6px; }
+.app { position: fixed; inset: 0; background: var(--fondo); overflow: hidden; }
+.barra { position: absolute; left: 0; right: 0; top: 0; height: 64px; background: var(--tinta); color: #fff; display: flex; align-items: center; gap: 14px; padding: 0 calc(var(--ancho-pc, 0px) + 26px) 0 20px; z-index: 3; transition: transform .28s ease, box-shadow .28s ease; }
+.marca { font-weight: 800; white-space: nowrap; font-size: 16px; display: flex; align-items: baseline; gap: 6px; flex: none; }
 .marca b { color: var(--amarillo); }
 .marca span { opacity: .65; font-weight: 600; }
 .tabs { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 0 2px; }
 .tabs::-webkit-scrollbar { display: none; }
-.tab { height: 42px; padding: 0 14px 0 8px; border-radius: 11px; background: rgba(255,255,255,.07); display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; font-weight: 600; font-size: 15px; color: rgba(255,255,255,.82); transition: background .2s, color .2s; flex: none; }
+.tab { height: 42px; padding: 0 14px 0 8px; border-radius: 11px; background: rgba(255,255,255,.07); display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; font-weight: 600; font-size: 15px; color: rgba(255,255,255,.82); transition: background .2s, color .2s; flex: 0 1 auto; min-width: 0; }
 .tab:hover { background: rgba(255,255,255,.16); color: #fff; }
-.tab .n { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; font-size: 14px; background: rgba(255,255,255,.12); }
+.tab .n { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; font-size: 14px; background: rgba(255,255,255,.12); flex: none; }
+.tab .t, .tab .c { overflow: hidden; text-overflow: ellipsis; }
+.tab .c { display: none; }
 .tab[aria-selected="true"] { background: var(--azul); color: #fff; }
 .tab[aria-selected="true"] .n { background: var(--amarillo); color: var(--tinta); }
 .tab.guia .n svg { width: 16px; height: 16px; }
-.salir { height: 42px; padding: 0 14px; border-radius: 11px; color: rgba(255,255,255,.7); font-weight: 600; font-size: 14px; white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 8px; }
+.salir { height: 42px; padding: 0 12px; border-radius: 11px; color: rgba(255,255,255,.62); font-weight: 600; font-size: 14px; white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 8px; }
 .salir:hover { background: rgba(255,255,255,.1); color: #fff; }
 .salir svg { width: 18px; height: 18px; }
-.escenario { flex: 1; position: relative; min-height: 0; }
+.escenario { position: absolute; inset: 64px 0 0 0; }
 .escenario iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--fondo); }
+
+/* Barras que aparecen al acercar el mouse (solo en computadoras) */
+.flotan .escenario { top: 0; }
+.flotan .barra { transform: translateY(-100%); }
+.flotan.ver-arriba .barra, .flotan .barra:focus-within { transform: none; box-shadow: 0 10px 30px rgba(20,22,32,.28); }
+.asa { display: none; position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 2; width: 132px; height: 7px; border-radius: 0 0 8px 8px; background: rgba(30,34,48,.28); transition: opacity .25s, background .2s; pointer-events: none; }
+.flotan .asa { display: block; }
+.flotan.ver-arriba .asa { opacity: 0; }
+
+/* Botón de pantalla completa: siempre visible */
+.pc { position: absolute; top: 10px; right: 14px; z-index: 4; height: 44px; display: inline-flex; align-items: center; gap: 10px; padding: 0 18px 0 14px; border-radius: 12px; background: var(--amarillo); color: var(--tinta); font-weight: 800; font-size: 15px; white-space: nowrap; box-shadow: 0 6px 20px rgba(20,22,32,.3); transition: background .2s, transform .15s, opacity .25s, padding .2s; }
+.pc:hover { background: #FFD84A; transform: translateY(-1px); }
+.pc svg { width: 20px; height: 20px; flex: none; }
+.pc .sal { display: none; }
+@keyframes latido { 0% { box-shadow: 0 6px 20px rgba(20,22,32,.3), 0 0 0 0 rgba(255,226,122,.85); } 70% { box-shadow: 0 6px 20px rgba(20,22,32,.3), 0 0 0 16px rgba(255,226,122,0); } 100% { box-shadow: 0 6px 20px rgba(20,22,32,.3), 0 0 0 0 rgba(255,226,122,0); } }
+.pc.late { animation: latido 1.8s ease-out 4; }
+.pista { position: absolute; top: 60px; right: 40px; z-index: 4; display: flex; align-items: flex-start; gap: 4px; pointer-events: none; opacity: 0; transform: translateY(-6px); transition: opacity .4s, transform .4s; }
+.pista.on { opacity: 1; transform: none; }
+.pista span { font-family: var(--mano); font-weight: 600; font-size: 30px; line-height: 1; color: var(--azul); background: rgba(246,244,239,.92); padding: 6px 12px 8px; border-radius: 12px; margin-top: 26px; box-shadow: 0 6px 20px rgba(20,22,32,.12); }
+.pista svg { width: 44px; height: 40px; color: var(--azul); }
+/* Dentro de pantalla completa el botón se vuelve discreto */
+.lleno .pc { background: rgba(30,34,48,.55); color: #fff; box-shadow: none; padding: 0 12px; opacity: .55; }
+.lleno .pc:hover, .lleno.ver-arriba .pc { opacity: 1; background: rgba(30,34,48,.85); }
+.lleno .pc .ent { display: none; }
+.lleno .pc .sal { display: inline; }
+.lleno .pc .tx { display: none; }
+.lleno.ver-arriba .pc .tx { display: inline; }
+
 .cargando { position: absolute; inset: 0; display: grid; place-items: center; background: var(--papel); z-index: 1; padding: 24px; }
 .cargando .caja { text-align: center; width: min(520px, 100%); }
 .cargando .mano { font-size: 44px; }
@@ -94,18 +124,19 @@ button { background: none; border: 0; cursor: pointer; }
 .cargando p { margin-top: 14px; color: var(--gris); font-size: 16px; }
 .cargando .reintentar { margin-top: 18px; background: var(--azul); color: #fff; font-weight: 700; padding: 12px 22px; border-radius: 12px; }
 
+@media (max-width: 1680px) { .tab .t { display: none; } .tab .c { display: inline; } }
+@media (max-width: 1100px) { .marca { display: none; } }
 @media (max-width: 980px) {
   .ent-grid { grid-template-columns: 1fr; }
   .adentro { margin-top: 30px; }
   .marca span { display: none; }
 }
-@media (max-width: 700px) {
-  .marca { display: none; }
-  .tab .t { display: none; }
+@media (max-width: 760px) {
+  .tab .t, .tab .c, .salir .t, .pc .tx { display: none !important; }
   .tab { padding: 0 7px; }
-  .salir .t { display: none; }
+  .pc { padding: 0 12px; }
 }
-@media (prefers-reduced-motion: reduce) { .sacude { animation: none; } .prog b { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .sacude, .pc.late { animation: none; } .prog b, .barra, .pista { transition: none; } }
 </style>
 </head>
 <body>
@@ -134,7 +165,6 @@ button { background: none; border: 0; cursor: pointer; }
       <p class="credito">Guía de estudio basada en los cursos de IA de BSL, adaptada a la forma de trabajo de Crowe.</p>
     </div>
     <div class="adentro">
-      <p class="nota mano">¡Con sonido!</p>
       <h3>Qué vas a encontrar</h3>
       <ul>
         <li><i style="background:var(--teal-t);color:var(--teal)">1</i><span>Entender la IA y conocer Claude<small>Unos 35 minutos</small></span></li>
@@ -152,9 +182,16 @@ button { background: none; border: 0; cursor: pointer; }
     <p class="marca"><b>Curso de IA</b><span>Crowe</span></p>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Clases del curso"></nav>
     <button type="button" class="salir" id="salir" title="Olvidar la contraseña en este equipo">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span class="t">Salir</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span class="t">Cerrar sesión</span>
     </button>
   </header>
+  <div class="asa" aria-hidden="true"></div>
+  <button type="button" class="pc" id="pc" hidden>
+    <svg class="ent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    <svg class="sal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+    <span class="tx" id="pc-tx">Ver en pantalla completa</span>
+  </button>
+  <div class="pista" id="pista" aria-hidden="true"><span>¡Se aprovecha mucho mejor!</span><svg viewBox="0 0 44 40" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 36C14 32 28 22 34 6"/><path d="M26 10l8-5 3 9"/></svg></div>
   <section class="escenario" role="tabpanel" id="panel">
     <iframe id="marco" title="Clase" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe>
     <div class="cargando" id="cargando" hidden>
@@ -173,11 +210,11 @@ button { background: none; border: 0; cursor: pointer; }
 (function () {
   'use strict';
   var PIEZAS = [
-    { id: 'clase1', hash: 'clase-1', n: '1', t: 'Entender la IA', largo: 'Clase 1 · Entender la IA y conocer Claude' },
-    { id: 'clase2', hash: 'clase-2', n: '2', t: 'Pedir bien y cuidar la información', largo: 'Clase 2 · Pedirle bien a Claude y cuidar la información' },
-    { id: 'clase3', hash: 'clase-3', n: '3', t: 'Las piezas de Claude', largo: 'Clase 3 · Las piezas de Claude' },
-    { id: 'clase4', hash: 'clase-4', n: '4', t: 'De la idea a la iniciativa', largo: 'Clase 4 · De la idea a la iniciativa' },
-    { id: 'guia', hash: 'guia', n: 'G', t: 'Guía paso a paso', largo: 'Guía · De la idea a la iniciativa' }
+    { id: 'clase1', hash: 'clase-1', n: '1', t: 'Entender la IA', c: 'Entender la IA', largo: 'Clase 1 · Entender la IA y conocer Claude' },
+    { id: 'clase2', hash: 'clase-2', n: '2', t: 'Pedir bien y cuidar la información', c: 'Pedir bien', largo: 'Clase 2 · Pedirle bien a Claude y cuidar la información' },
+    { id: 'clase3', hash: 'clase-3', n: '3', t: 'Las piezas de Claude', c: 'Las piezas', largo: 'Clase 3 · Las piezas de Claude' },
+    { id: 'clase4', hash: 'clase-4', n: '4', t: 'De la idea a la iniciativa', c: 'La iniciativa', largo: 'Clase 4 · De la idea a la iniciativa' },
+    { id: 'guia', hash: 'guia', n: 'G', t: 'Guía paso a paso', c: 'Guía', largo: 'Guía · De la idea a la iniciativa' }
   ];
   var GUIA_LINK = 'HhW2mSUheD9KbaM26qwDaA';
   var K_LLAVE = 'crowe-curso-llave', K_ULTIMA = 'crowe-curso-ultima';
@@ -240,7 +277,7 @@ button { background: none; border: 0; cursor: pointer; }
     b.type = 'button'; b.className = 'tab' + (p.id === 'guia' ? ' guia' : ''); b.id = 'tab-' + p.id;
     b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', 'false'); b.setAttribute('aria-controls', 'panel');
     b.title = p.largo;
-    b.innerHTML = '<span class="n">' + (p.id === 'guia' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>' : p.n) + '</span><span class="t">' + p.t + '</span>';
+    b.innerHTML = '<span class="n">' + (p.id === 'guia' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>' : p.n) + '</span><span class="t">' + p.t + '</span><span class="c">' + p.c + '</span>';
     b.addEventListener('click', function () { ir(p.id); });
     tabs.appendChild(b);
   });
@@ -313,16 +350,131 @@ button { background: none; border: 0; cursor: pointer; }
   }
   $('reintentar').addEventListener('click', function () { var id = actual; actual = null; ir(id); });
 
-  /* El botón «Abrir la guía» de la Clase 4 abre la pestaña de la guía. */
+  /* ---------- Barras flotantes y pantalla completa ---------- */
+  var raiz = document.documentElement;
+  var FLOTAN = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var PUEDE_PC = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+  var ESTILO_MARCO = [
+    '#deck { bottom: 0 !important; }',
+    'nav.nav, nav#barra { transform: translateY(100%); transition: transform .28s ease, box-shadow .28s ease; z-index: 50; }',
+    'html.ver-abajo nav.nav, html.ver-abajo nav#barra, nav.nav:focus-within, nav#barra:focus-within { transform: none; box-shadow: 0 -10px 30px rgba(20,22,32,.28); }',
+    '@media (prefers-reduced-motion: reduce) { nav.nav, nav#barra { transition: none; } }'
+  ].join('\n');
+  var docMarco = null, tArriba = null, tAbajo = null;
+
+  /* La barra inferior de la guía toma la misma forma que la de las clases. */
+  function unificarGuia(doc) {
+    var barra = doc.getElementById('barra'); if (!barra) return;
+    var fig = new URL('fonts/figtree.woff2', location.href).href;
+    var est = doc.createElement('style');
+    est.textContent = [
+      "@font-face { font-family: 'FigtreeSitio'; src: url('" + fig + "') format('woff2'); font-weight: 300 900; }",
+      '#deck { bottom: 64px; }',
+      "#barra { height: 64px; background: #1E2230; color: #fff; border-top: 0; gap: 12px; padding: 0 16px; font-size: 15px; font-family: 'FigtreeSitio', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }",
+      '#barra button, #barra .flecha { width: auto; height: 40px; padding: 0 16px; border: 0; border-radius: 10px; background: rgba(255,255,255,.08); color: #fff; font-weight: 600; font-size: 15px; line-height: 1; }',
+      '#barra button:hover:not(:disabled) { background: rgba(255,255,255,.18); color: #fff; border: 0; }',
+      '#barra button:disabled { opacity: .35; }',
+      '#barra #b-sig { background: #2D5BE3; }',
+      '#barra #b-sig:hover:not(:disabled) { background: #4370f0; }',
+      '#barra button:focus-visible { outline: 3px solid #2D5BE3; outline-offset: 3px; }',
+      '#barra .et-sitio { font-weight: 700; color: #FFE27A; white-space: nowrap; }',
+      '#barra #actual { color: #fff; opacity: .8; padding: 0; }',
+      '#barra #cuenta { color: #fff; opacity: .7; font-weight: 400; min-width: 0; }',
+      '#barra .av-sitio { position: absolute; left: 0; top: -4px; height: 4px; width: 0; background: #FFE27A; transition: width .4s ease; }',
+      '@media (max-width: 760px) { #barra #actual, #barra .et-sitio { display: none; } #barra { justify-content: space-between; } }'
+    ].join('\n');
+    doc.head.appendChild(est);
+    var g = function (id) { return doc.getElementById(id); };
+    g('b-ant').textContent = '← Anterior';
+    g('b-sig').textContent = 'Siguiente →';
+    g('b-indice').textContent = 'Índice';
+    var et = doc.createElement('span'); et.className = 'et-sitio'; et.textContent = 'Guía';
+    var av = doc.createElement('div'); av.className = 'av-sitio';
+    ['b-ant', null, 'actual', 'cuenta', 'b-volver', 'b-indice', 'b-full', 'b-sig'].forEach(function (id) { barra.appendChild(id ? g(id) : et); });
+    barra.insertBefore(av, barra.firstChild);
+    var cuenta = g('cuenta');
+    function avance() { var m = /(\d+)\s*\/\s*(\d+)/.exec(cuenta.textContent); if (m) av.style.width = (Number(m[1]) / Number(m[2]) * 100) + '%'; }
+    new MutationObserver(avance).observe(cuenta, { childList: true, characterData: true, subtree: true });
+    avance();
+  }
+
+  function verArriba(v) { clearTimeout(tArriba); if (v) raiz.classList.add('ver-arriba'); else tArriba = setTimeout(function () { raiz.classList.remove('ver-arriba'); }, 650); }
+  function verAbajo(v) {
+    clearTimeout(tAbajo);
+    if (!docMarco) return;
+    var h = docMarco.documentElement;
+    if (v) h.classList.add('ver-abajo'); else tAbajo = setTimeout(function () { h.classList.remove('ver-abajo'); }, 650);
+  }
+  function zonas(y, alto) { if (!FLOTAN) return; verArriba(y < 76); verAbajo(y > alto - 88); }
+  function mostrarUnRato() {
+    if (!FLOTAN) return;
+    verArriba(true); verAbajo(true);
+    setTimeout(function () { verArriba(false); verAbajo(false); }, 2600);
+  }
+  if (FLOTAN) {
+    raiz.classList.add('flotan');
+    document.addEventListener('mousemove', function (e) { zonas(e.clientY, window.innerHeight); });
+    document.addEventListener('mouseout', function (e) { if (!e.relatedTarget) { verArriba(false); verAbajo(false); } });
+  }
+
+  function enPC() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function pantallaCompleta() {
+    if (enPC()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); return; }
+    var r = (raiz.requestFullscreen || raiz.webkitRequestFullscreen).call(raiz);
+    if (r && r.catch) r.catch(function () {});
+  }
+  function alCambiarPC() {
+    var lleno = enPC();
+    raiz.classList.toggle('lleno', lleno);
+    $('pc-tx').textContent = lleno ? 'Salir de pantalla completa' : 'Ver en pantalla completa';
+    $('pc').setAttribute('aria-label', $('pc-tx').textContent);
+    if (lleno) { $('pista').classList.remove('on'); $('pc').classList.remove('late'); }
+    medirPC();
+  }
+  function medirPC() { raiz.style.setProperty('--ancho-pc', ($('pc').hidden ? 0 : $('pc').offsetWidth) + 'px'); }
+  var pistaMostrada = false;
+  function invitarPC() {
+    if (!PUEDE_PC || enPC() || pistaMostrada) return;
+    pistaMostrada = true;
+    var b = $('pc'); b.classList.remove('late'); void b.offsetWidth; b.classList.add('late');
+    $('pista').classList.add('on');
+    setTimeout(function () { $('pista').classList.remove('on'); }, 7000);
+  }
+  if (PUEDE_PC) {
+    $('pc').hidden = false;
+    $('pc').addEventListener('click', pantallaCompleta);
+    document.addEventListener('fullscreenchange', alCambiarPC);
+    document.addEventListener('webkitfullscreenchange', alCambiarPC);
+    window.addEventListener('resize', medirPC);
+    alCambiarPC();
+  }
+
+  /* Se conecta cada clase: guía de la Clase 4, barra inferior flotante y botón de pantalla completa. */
   function conectar(marco) {
     try {
       var doc = marco.contentDocument;
+      docMarco = doc;
+      var est = doc.createElement('style');
+      est.textContent = '#b-full { display: none !important; }' + (FLOTAN ? '\n' + ESTILO_MARCO : '');
+      doc.head.appendChild(est);
+      if (actual === 'guia') unificarGuia(doc);
       doc.addEventListener('click', function (e) {
         var a = e.target.closest && e.target.closest('a[href]');
         if (a && a.href.indexOf(GUIA_LINK) !== -1) { e.preventDefault(); e.stopPropagation(); ir('guia'); }
       }, true);
+      if (FLOTAN) {
+        doc.addEventListener('mousemove', function (e) { zonas(e.clientY, marco.clientHeight); });
+        doc.addEventListener('mouseout', function (e) { if (!e.relatedTarget) { verArriba(false); verAbajo(false); } });
+        doc.addEventListener('focusin', function (e) { if (e.target.closest && e.target.closest('nav')) verAbajo(true); });
+      }
+      doc.addEventListener('keydown', function (e) {
+        if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && !/input|textarea/i.test(e.target.tagName) && PUEDE_PC) pantallaCompleta();
+      });
       marco.contentWindow.focus();
     } catch (e) {}
+    mostrarUnRato();
+    medirPC();
+    setTimeout(invitarPC, 900);
   }
   var prebajando = false;
   function prebajar() {
