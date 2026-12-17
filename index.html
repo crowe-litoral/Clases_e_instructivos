@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Curso de IA Crowe</title>
+<style>
+@font-face { font-family: 'Figtree'; src: url('fonts/figtree.woff2') format('woff2'); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: 'Caveat'; src: url('fonts/caveat.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Serif4'; src: url('fonts/serif.woff2') format('woff2'); font-weight: 400 700; font-display: swap; }
+:root {
+  --papel: #F6F4EF; --papel2: #EEEBE3; --fondo: #E9E6DE; --blanco: #FFFFFF;
+  --tinta: #1E2230; --gris: #5C6170; --gris2: #8A8E99; --linea: #DAD6CD;
+  --azul: #2D5BE3; --azul-o: #1F45B8; --azul-t: #E4EBFC;
+  --amarillo: #FFE27A; --amarillo-o: #F2C230;
+  --verde: #178A5B; --verde-t: #DDF3E8; --rojo: #D2453B; --rojo-t: #FBE4E1;
+  --teal: #0E8C8A; --teal-t: #DAF0EF; --violeta: #7048D8; --violeta-t: #ECE5FB;
+  --sans: 'Figtree', system-ui, sans-serif; --mano: 'Caveat', cursive;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { background: var(--papel); color: var(--tinta); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+button, input { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; border-radius: 10px; }
+.resalta { background-image: linear-gradient(transparent 58%, var(--amarillo) 58%, var(--amarillo) 92%, transparent 92%); padding: 0 4px; margin: 0 -4px; }
+.mano { font-family: var(--mano); color: var(--azul); font-weight: 600; line-height: 1; }
+
+/* ---------- Entrada ---------- */
+.entrada { min-height: 100%; display: flex; flex-direction: column; justify-content: center; padding: clamp(28px, 6vw, 96px) clamp(22px, 7vw, 120px); }
+.ent-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: clamp(40px, 6vw, 96px); align-items: center; max-width: 1500px; margin: 0 auto; width: 100%; }
+.chip { display: inline-flex; flex-wrap: wrap; gap: 12px; align-items: center; font-size: clamp(13px, 1.1vw, 17px); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--azul); }
+.chip b { background: var(--azul); color: #fff; padding: 5px 13px; border-radius: 99px; letter-spacing: .06em; }
+.entrada h1 { font-size: clamp(44px, 6.2vw, 96px); font-weight: 800; letter-spacing: -.02em; line-height: 1.04; margin-top: clamp(18px, 2vw, 28px); }
+.bajada { font-size: clamp(18px, 1.6vw, 25px); line-height: 1.45; color: var(--gris); margin-top: 18px; max-width: 720px; }
+.form { margin-top: clamp(28px, 3vw, 44px); max-width: 620px; }
+.form label { display: block; font-size: 15px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--gris2); margin-bottom: 10px; }
+.campo-fila { display: flex; gap: 12px; flex-wrap: wrap; }
+.campo { flex: 1 1 280px; position: relative; }
+.campo input { width: 100%; height: 64px; border: 2px solid var(--linea); background: #fff; border-radius: 16px; padding: 0 60px 0 22px; font-size: 21px; transition: border-color .2s, box-shadow .2s; }
+.campo input:focus { outline: none; border-color: var(--azul); box-shadow: 0 0 0 4px var(--azul-t); }
+.campo.mal input { border-color: var(--rojo); box-shadow: 0 0 0 4px var(--rojo-t); }
+.ojo { position: absolute; right: 8px; top: 8px; width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; color: var(--gris2); }
+.ojo:hover { background: var(--papel2); color: var(--tinta); }
+.ojo svg { width: 24px; height: 24px; }
+.entrar { height: 64px; display: inline-flex; align-items: center; justify-content: center; gap: 14px; background: var(--azul); color: #fff; font-size: 21px; font-weight: 700; padding: 0 32px; border-radius: 16px; box-shadow: 0 10px 30px rgba(45,91,227,.28); transition: background .2s, transform .1s; flex: 0 0 auto; }
+.entrar:hover:not(:disabled) { background: var(--azul-o); }
+.entrar:active:not(:disabled) { transform: translateY(1px); }
+.entrar:disabled { opacity: .7; cursor: progress; }
+.msg { min-height: 28px; margin-top: 12px; font-size: 17px; color: var(--gris); display: flex; gap: 8px; align-items: center; }
+.msg.mal { color: var(--rojo); font-weight: 600; }
+.recuerda { display: flex; gap: 10px; align-items: center; font-size: 16px; color: var(--gris); margin-top: 4px; }
+.recuerda svg { width: 20px; height: 20px; color: var(--verde); flex: none; }
+.credito { font-size: 15px; color: var(--gris2); margin-top: clamp(28px, 4vw, 56px); max-width: 640px; }
+@keyframes sacude { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-7px); } 40%, 60% { transform: translateX(7px); } }
+.sacude { animation: sacude .45s; }
+
+.adentro { background: #fff; border: 2px solid var(--linea); border-radius: 28px; padding: clamp(28px, 3vw, 46px) clamp(26px, 3vw, 50px); box-shadow: 0 20px 60px rgba(30,34,48,.08); position: relative; }
+.adentro .nota { position: absolute; right: -10px; top: -52px; font-size: clamp(32px, 3vw, 44px); transform: rotate(-4deg); }
+.adentro h3 { font-size: clamp(15px, 1.3vw, 20px); text-transform: uppercase; letter-spacing: .12em; color: var(--gris2); font-weight: 800; }
+.adentro ul { list-style: none; margin-top: 22px; display: grid; gap: 16px; }
+.adentro li { display: grid; grid-template-columns: 44px 1fr; gap: 16px; align-items: center; font-size: clamp(17px, 1.45vw, 22px); line-height: 1.3; }
+.adentro li i { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 19px; }
+.adentro li small { display: block; font-size: .78em; color: var(--gris); margin-top: 2px; }
+.adentro .sep { border-top: 2px dashed var(--linea); padding-top: 16px; }
+
+/* ---------- Curso ---------- */
+.app { position: fixed; inset: 0; display: flex; flex-direction: column; background: var(--fondo); }
+.barra { flex: none; height: 64px; background: var(--tinta); color: #fff; display: flex; align-items: center; gap: 14px; padding: 0 14px 0 20px; position: relative; z-index: 2; }
+.marca { font-weight: 800; white-space: nowrap; font-size: 16px; display: flex; align-items: baseline; gap: 6px; }
+.marca b { color: var(--amarillo); }
+.marca span { opacity: .65; font-weight: 600; }
+.tabs { flex: 1; min-width: 0; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 0 2px; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { height: 42px; padding: 0 14px 0 8px; border-radius: 11px; background: rgba(255,255,255,.07); display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; font-weight: 600; font-size: 15px; color: rgba(255,255,255,.82); transition: background .2s, color .2s; flex: none; }
+.tab:hover { background: rgba(255,255,255,.16); color: #fff; }
+.tab .n { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-weight: 800; font-size: 14px; background: rgba(255,255,255,.12); }
+.tab[aria-selected="true"] { background: var(--azul); color: #fff; }
+.tab[aria-selected="true"] .n { background: var(--amarillo); color: var(--tinta); }
+.tab.guia .n svg { width: 16px; height: 16px; }
+.salir { height: 42px; padding: 0 14px; border-radius: 11px; color: rgba(255,255,255,.7); font-weight: 600; font-size: 14px; white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 8px; }
+.salir:hover { background: rgba(255,255,255,.1); color: #fff; }
+.salir svg { width: 18px; height: 18px; }
+.escenario { flex: 1; position: relative; min-height: 0; }
+.escenario iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: var(--fondo); }
+.cargando { position: absolute; inset: 0; display: grid; place-items: center; background: var(--papel); z-index: 1; padding: 24px; }
+.cargando .caja { text-align: center; width: min(520px, 100%); }
+.cargando .mano { font-size: 44px; }
+.cargando h2 { font-size: clamp(26px, 3vw, 38px); font-weight: 800; letter-spacing: -.02em; margin-top: 8px; }
+.prog { height: 10px; border-radius: 99px; background: var(--papel2); margin-top: 26px; overflow: hidden; }
+.prog b { display: block; height: 100%; width: 0; background: var(--amarillo-o); border-radius: inherit; transition: width .2s ease; }
+.cargando p { margin-top: 14px; color: var(--gris); font-size: 16px; }
+.cargando .reintentar { margin-top: 18px; background: var(--azul); color: #fff; font-weight: 700; padding: 12px 22px; border-radius: 12px; }
+
+@media (max-width: 980px) {
+  .ent-grid { grid-template-columns: 1fr; }
+  .adentro { margin-top: 30px; }
+  .marca span { display: none; }
+}
+@media (max-width: 700px) {
+  .marca { display: none; }
+  .tab .t { display: none; }
+  .tab { padding: 0 7px; }
+  .salir .t { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .sacude { animation: none; } .prog b { transition: none; } }
+</style>
+</head>
+<body>
+
+<main class="entrada" id="entrada" hidden>
+  <div class="ent-grid">
+    <div>
+      <p class="chip"><b>4 clases + guía</b> Curso de IA Crowe · basado en BSL</p>
+      <h1>Bienvenido al<br><span class="resalta">curso de IA</span></h1>
+      <p class="bajada">Las cuatro clases y la guía paso a paso, en un solo lugar. Ingresá la contraseña que te pasó el sector de IA.</p>
+      <form class="form" id="form" autocomplete="on">
+        <input type="text" name="username" value="curso-ia-crowe" autocomplete="username" hidden>
+        <label for="clave">Contraseña</label>
+        <div class="campo-fila">
+          <div class="campo" id="campo">
+            <input id="clave" name="password" type="password" autocomplete="current-password" required spellcheck="false" autocapitalize="off" aria-describedby="msg">
+            <button type="button" class="ojo" id="ojo" aria-label="Mostrar la contraseña" aria-pressed="false">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+          <button type="submit" class="entrar" id="entrar">Entrar <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
+        <p class="recuerda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Se recuerda en este equipo: no la vas a tener que volver a escribir.</p>
+      </form>
+      <p class="credito">Guía de estudio basada en los cursos de IA de BSL, adaptada a la forma de trabajo de Crowe.</p>
+    </div>
+    <div class="adentro">
+      <p class="nota mano">¡Con sonido!</p>
+      <h3>Qué vas a encontrar</h3>
+      <ul>
+        <li><i style="background:var(--teal-t);color:var(--teal)">1</i><span>Entender la IA y conocer Claude<small>Unos 35 minutos</small></span></li>
+        <li><i style="background:var(--azul-t);color:var(--azul)">2</i><span>Pedirle bien a Claude y cuidar la información<small>Unos 40 minutos</small></span></li>
+        <li><i style="background:var(--violeta-t);color:var(--violeta)">3</i><span>Las piezas de Claude<small>Unos 45 minutos</small></span></li>
+        <li><i style="background:var(--rojo-t);color:var(--rojo)">4</i><span>De la idea a la iniciativa<small>Unos 40 minutos</small></span></li>
+        <li class="sep"><i style="background:#FFF3C4;color:#7A5A00">G</i><span>Guía paso a paso<small>Para cuando cargues tu primera iniciativa</small></span></li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<div class="app" id="app" hidden>
+  <header class="barra">
+    <p class="marca"><b>Curso de IA</b><span>Crowe</span></p>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Clases del curso"></nav>
+    <button type="button" class="salir" id="salir" title="Olvidar la contraseña en este equipo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg><span class="t">Salir</span>
+    </button>
+  </header>
+  <section class="escenario" role="tabpanel" id="panel">
+    <iframe id="marco" title="Clase" allow="fullscreen; autoplay; clipboard-write" allowfullscreen></iframe>
+    <div class="cargando" id="cargando" hidden>
+      <div class="caja">
+        <p class="mano">Un momento…</p>
+        <h2 id="carg-t">Abriendo la clase</h2>
+        <div class="prog" aria-hidden="true"><b id="carg-b"></b></div>
+        <p id="carg-p">Descargando el contenido</p>
+        <button type="button" class="reintentar" id="reintentar" hidden>Reintentar</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var PIEZAS = [
+    { id: 'clase1', hash: 'clase-1', n: '1', t: 'Entender la IA', largo: 'Clase 1 · Entender la IA y conocer Claude' },
+    { id: 'clase2', hash: 'clase-2', n: '2', t: 'Pedir bien y cuidar la información', largo: 'Clase 2 · Pedirle bien a Claude y cuidar la información' },
+    { id: 'clase3', hash: 'clase-3', n: '3', t: 'Las piezas de Claude', largo: 'Clase 3 · Las piezas de Claude' },
+    { id: 'clase4', hash: 'clase-4', n: '4', t: 'De la idea a la iniciativa', largo: 'Clase 4 · De la idea a la iniciativa' },
+    { id: 'guia', hash: 'guia', n: 'G', t: 'Guía paso a paso', largo: 'Guía · De la idea a la iniciativa' }
+  ];
+  var GUIA_LINK = 'HhW2mSUheD9KbaM26qwDaA';
+  var K_LLAVE = 'crowe-curso-llave', K_ULTIMA = 'crowe-curso-ultima';
+  var $ = function (id) { return document.getElementById(id); };
+  var cfg = null, llave = null, actual = null, pedido = 0;
+  var cifrados = {}, urls = {};
+
+  function b64aBytes(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function bytesAb64(u) { var s = ''; for (var i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); }
+  function leer(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function guardar(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+
+  function importar(raw) { return crypto.subtle.importKey('raw', raw, { name: 'AES-GCM' }, false, ['decrypt']); }
+  function descifrar(key, datos) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: datos.subarray(0, 12) }, key, datos.subarray(12)); }
+  function derivar(clave) {
+    return crypto.subtle.importKey('raw', new TextEncoder().encode(clave), 'PBKDF2', false, ['deriveBits']).then(function (base) {
+      return crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: b64aBytes(cfg.salt), iterations: cfg.iter }, base, 256);
+    }).then(function (bits) { return new Uint8Array(bits); });
+  }
+  function probar(raw) {
+    return importar(raw).then(function (key) {
+      return descifrar(key, b64aBytes(cfg.check)).then(function (r) {
+        if (new TextDecoder().decode(r) !== 'crowe-curso-ok') throw new Error('x');
+        return key;
+      });
+    });
+  }
+
+  /* ---------- Entrada ---------- */
+  function mostrarEntrada() {
+    $('app').hidden = true; $('entrada').hidden = false; document.title = 'Curso de IA Crowe';
+    setTimeout(function () { $('clave').focus(); }, 50);
+  }
+  function aviso(t, mal) { var m = $('msg'); m.textContent = t; m.classList.toggle('mal', !!mal); $('campo').classList.toggle('mal', !!mal); }
+  $('ojo').addEventListener('click', function () {
+    var i = $('clave'), ver = i.type === 'password'; i.type = ver ? 'text' : 'password';
+    this.setAttribute('aria-pressed', String(ver)); this.setAttribute('aria-label', ver ? 'Ocultar la contraseña' : 'Mostrar la contraseña'); i.focus();
+  });
+  $('clave').addEventListener('input', function () { if ($('campo').classList.contains('mal')) aviso('', false); });
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var clave = $('clave').value.trim();
+    if (!clave) return;
+    var b = $('entrar'); b.disabled = true; aviso('Comprobando…', false);
+    derivar(clave).then(function (raw) {
+      return probar(raw).then(function (key) {
+        guardar(K_LLAVE, cfg.salt + '.' + bytesAb64(raw)); llave = key; aviso('', false); $('clave').value = ''; entrarAlCurso();
+      });
+    }).catch(function () {
+      aviso('Esa no es la contraseña. Revisala y probá de nuevo.', true);
+      var c = $('campo'); c.classList.remove('sacude'); void c.offsetWidth; c.classList.add('sacude');
+      $('clave').select();
+    }).then(function () { b.disabled = false; });
+  });
+
+  /* ---------- Curso ---------- */
+  var tabs = $('tabs');
+  PIEZAS.forEach(function (p) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'tab' + (p.id === 'guia' ? ' guia' : ''); b.id = 'tab-' + p.id;
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', 'false'); b.setAttribute('aria-controls', 'panel');
+    b.title = p.largo;
+    b.innerHTML = '<span class="n">' + (p.id === 'guia' ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/></svg>' : p.n) + '</span><span class="t">' + p.t + '</span>';
+    b.addEventListener('click', function () { ir(p.id); });
+    tabs.appendChild(b);
+  });
+  tabs.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    var i = PIEZAS.findIndex(function (p) { return p.id === actual; });
+    i = (i + (e.key === 'ArrowRight' ? 1 : -1) + PIEZAS.length) % PIEZAS.length;
+    ir(PIEZAS[i].id); $('tab-' + PIEZAS[i].id).focus(); e.preventDefault();
+  });
+  function pieza(id) { return PIEZAS.filter(function (p) { return p.id === id; })[0]; }
+  function porHash() { var h = location.hash.replace('#', ''); var p = PIEZAS.filter(function (x) { return x.hash === h; })[0]; return p ? p.id : null; }
+
+  function bajar(id, alAvanzar) {
+    if (cifrados[id]) return Promise.resolve(cifrados[id]);
+    return fetch('data/' + id + '.bin', { cache: 'no-cache' }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      var total = Number(r.headers.get('content-length')) || 0;
+      if (!r.body || !total || !alAvanzar) return r.arrayBuffer().then(function (b) { return new Uint8Array(b); });
+      var lector = r.body.getReader(), partes = [], llevo = 0;
+      function paso() {
+        return lector.read().then(function (x) {
+          if (x.done) { var u = new Uint8Array(llevo), o = 0; partes.forEach(function (p) { u.set(p, o); o += p.length; }); return u; }
+          partes.push(x.value); llevo += x.value.length; alAvanzar(Math.min(1, llevo / total)); return paso();
+        });
+      }
+      return paso();
+    }).then(function (u) { cifrados[id] = u; return u; });
+  }
+  function abrir(id, alAvanzar) {
+    if (urls[id]) return Promise.resolve(urls[id]);
+    return bajar(id, alAvanzar).then(function (u) { return descifrar(llave, u); }).then(function (gz) {
+      var flujo = new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
+      return new Response(flujo).arrayBuffer();
+    }).then(function (html) {
+      urls[id] = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+      return urls[id];
+    });
+  }
+
+  function ir(id) {
+    if (!pieza(id)) id = 'clase1';
+    var p = pieza(id);
+    PIEZAS.forEach(function (x) { $('tab-' + x.id).setAttribute('aria-selected', String(x.id === id)); });
+    $('tab-' + id).scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    $('panel').setAttribute('aria-labelledby', 'tab-' + id);
+    document.title = p.largo + ' · Curso de IA Crowe';
+    if ('#' + p.hash !== location.hash) history.replaceState(null, '', '#' + p.hash);
+    guardar(K_ULTIMA, id);
+    if (actual === id && $('marco').getAttribute('src')) return;
+    actual = id;
+    var mio = ++pedido;
+    var carg = $('cargando'), barra = $('carg-b');
+    $('reintentar').hidden = true; $('carg-t').textContent = p.largo; $('carg-p').textContent = 'Descargando el contenido';
+    barra.style.width = '0%';
+    var mostrar = !urls[id];
+    if (mostrar) carg.hidden = false;
+    abrir(id, function (f) { if (mio === pedido) barra.style.width = Math.round(f * 92) + '%'; }).then(function (url) {
+      if (mio !== pedido) return;
+      barra.style.width = '100%'; $('carg-p').textContent = 'Preparando la clase';
+      var marco = $('marco');
+      marco.onload = function () { if (mio !== pedido) return; carg.hidden = true; conectar(marco); prebajar(); };
+      marco.title = p.largo;
+      marco.src = url;
+    }).catch(function (err) {
+      if (mio !== pedido) return;
+      carg.hidden = false;
+      $('carg-p').textContent = (err && /http/.test(err.message)) ? 'No se pudo descargar. Revisá tu conexión.' : 'No se pudo abrir la clase.';
+      $('reintentar').hidden = false;
+    });
+  }
+  $('reintentar').addEventListener('click', function () { var id = actual; actual = null; ir(id); });
+
+  /* El botón «Abrir la guía» de la Clase 4 abre la pestaña de la guía. */
+  function conectar(marco) {
+    try {
+      var doc = marco.contentDocument;
+      doc.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[href]');
+        if (a && a.href.indexOf(GUIA_LINK) !== -1) { e.preventDefault(); e.stopPropagation(); ir('guia'); }
+      }, true);
+      marco.contentWindow.focus();
+    } catch (e) {}
+  }
+  var prebajando = false;
+  function prebajar() {
+    if (prebajando) return; prebajando = true;
+    var lista = PIEZAS.map(function (p) { return p.id; }).filter(function (id) { return !cifrados[id]; });
+    (function sig() { var id = lista.shift(); if (!id) return; bajar(id).then(sig, sig); })();
+  }
+
+  function entrarAlCurso() {
+    $('entrada').hidden = true; $('app').hidden = false;
+    ir(porHash() || leer(K_ULTIMA) || 'clase1');
+  }
+  window.addEventListener('hashchange', function () { var id = porHash(); if (id && llave && id !== actual) ir(id); });
+  $('salir').addEventListener('click', function () {
+    guardar(K_LLAVE, null); llave = null; actual = null;
+    $('marco').removeAttribute('src');
+    Object.keys(urls).forEach(function (k) { URL.revokeObjectURL(urls[k]); delete urls[k]; });
+    mostrarEntrada();
+  });
+
+  /* ---------- Inicio ---------- */
+  if (!window.crypto || !crypto.subtle || typeof DecompressionStream === 'undefined') {
+    $('entrada').hidden = false; $('entrar').disabled = true;
+    aviso('Este navegador no puede abrir el curso. Probá con una versión actual de Chrome, Edge, Safari o Firefox.', true);
+    return;
+  }
+  fetch('data/config.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (c) {
+    cfg = c;
+    var g = leer(K_LLAVE), partes = g ? g.split('.') : [];
+    if (partes.length === 2 && partes[0] === cfg.salt) {
+      return probar(b64aBytes(partes[1])).then(function (key) { llave = key; entrarAlCurso(); }, function () { guardar(K_LLAVE, null); mostrarEntrada(); });
+    }
+    mostrarEntrada();
+  }).catch(function () {
+    $('entrada').hidden = false; aviso('No se pudo cargar el curso. Recargá la página.', true);
+  });
+})();
+</script>
+</body>
+</html>
